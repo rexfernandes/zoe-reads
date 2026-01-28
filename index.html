@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoe Reads - Speed Reading Tool</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@400;600&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF47C5;
+            --primary-dark: #E030AF;
+            --bg-dark: #0A0A0F;
+            --bg-medium: #141419;
+            --bg-light: #1E1E28;
+            --text-light: #F8F8FF;
+            --text-dim: #9090A8;
+            --accent-blue: #0AEFFF;
+            --accent-purple: #7C3AED;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Animated background gradient */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(255, 71, 197, 0.08) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(10, 239, 255, 0.06) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(124, 58, 237, 0.05) 0%, transparent 50%);
+            animation: gradientShift 20s ease infinite;
+            z-index: -1;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(5%, 5%) rotate(120deg); }
+            66% { transform: translate(-5%, 5%) rotate(240deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        header {
+            padding: 2rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10, 14, 39, 0.8);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 2.5rem;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            text-shadow: 0 0 30px rgba(255, 71, 197, 0.3);
+            animation: glowPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { text-shadow: 0 0 30px rgba(255, 71, 197, 0.3); }
+            50% { text-shadow: 0 0 50px rgba(255, 71, 197, 0.5); }
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 4rem 0;
+            text-align: center;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: 4rem;
+            letter-spacing: 0.1em;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: fadeInUp 0.8s ease 0.2s both;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            max-width: 800px;
+            margin: 0 auto 2rem;
+            animation: fadeInUp 0.8s ease 0.4s both;
+        }
+
+        /* Main App Section */
+        .app-section {
+            padding: 3rem 0;
+            animation: fadeInUp 0.8s ease 0.6s both;
+        }
+
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Text Input Area */
+        .input-section {
+            background: var(--bg-medium);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--accent-blue), var(--accent-purple));
+            opacity: 0.5;
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-header h2 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent-blue);
+        }
+
+        .btn-begin {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(255, 71, 197, 0.3);
+        }
+
+        .btn-begin:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 71, 197, 0.5);
+        }
+
+        .btn-begin:active {
+            transform: translateY(0);
+        }
+
+        .btn-upload {
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--bg-light);
+            color: var(--text-light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .btn-upload:hover {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(10, 239, 255, 0.3);
+        }
+
+        .btn-upload:active {
+            transform: translateY(0);
+        }
+
+        .btn-begin:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            background: var(--bg-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: var(--text-light);
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 71, 197, 0.1);
+        }
+
+        textarea::placeholder {
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+
+        textarea:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* Reader Display */
+        .reader-section {
+            background: var(--bg-medium);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            min-height: 600px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .reader-display {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            padding: 4rem;
+            position: relative;
+            overflow: hidden;
+            min-height: 450px;
+        }
+
+        .reader-display::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(255, 71, 197, 0.03) 0%, transparent 70%);
+            pointer-events: none;
+        }
+
+        #word-display {
+            font-size: 4.5rem;
+            font-weight: 600;
+            text-align: center;
+            color: var(--text-light);
+            animation: wordPulse 0.3s ease;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        #word-display .orp {
+            color: var(--primary);
+            font-weight: 700;
+            text-shadow: 0 0 30px rgba(255, 71, 197, 0.6);
+            position: relative;
+            display: inline-block;
+        }
+
+        #word-display .orp::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            height: 3px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        @keyframes wordPulse {
+            0% { transform: scale(0.95); opacity: 0.8; }
+            50% { transform: scale(1.02); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: var(--bg-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .control-btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .control-btn.active {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            background: var(--bg-medium);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 2rem;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        .settings-panel.active {
+            display: block;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .setting-item label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-blue);
+        }
+
+        .setting-item input,
+        .setting-item select {
+            background: var(--bg-light);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .setting-item input:focus,
+        .setting-item select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(255, 71, 197, 0.1);
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .checkbox-item:hover {
+            background: rgba(255, 71, 197, 0.1);
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 3px;
+            background: var(--bg-light);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent-blue));
+            width: 0%;
+            transition: width 0.1s linear;
+        }
+
+        /* WPM Guide */
+        .wpm-guide {
+            background: var(--bg-light);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .wpm-guide-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .guide-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--accent-purple);
+        }
+
+        .current-speed-indicator {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .wpm-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            position: relative;
+            padding-top: 0.5rem;
+        }
+
+        .wpm-scale::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                var(--accent-blue) 0%, 
+                var(--accent-purple) 33%, 
+                var(--primary) 66%, 
+                var(--accent-blue) 100%);
+            opacity: 0.3;
+        }
+
+        .wpm-marker {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.25rem;
+            position: relative;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .wpm-marker.active .marker-line {
+            height: 30px;
+            background: var(--primary);
+            box-shadow: 0 0 10px var(--primary);
+        }
+
+        .wpm-marker.active .marker-label {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .wpm-marker.active .marker-age {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .marker-line {
+            width: 2px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .marker-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.7rem;
+            color: var(--text-light);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        .marker-age {
+            font-size: 0.65rem;
+            color: var(--text-dim);
+            white-space: nowrap;
+            transition: all 0.3s ease;
+        }
+
+        /* Stats */
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            padding: 1rem;
+            background: var(--bg-light);
+            border-radius: 8px;
+            margin-top: 0.5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-top: 0.25rem;
+        }
+
+        /* Keyboard Shortcuts */
+        .shortcuts {
+            background: var(--bg-medium);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .shortcuts h3 {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: var(--accent-purple);
+            margin-bottom: 0.75rem;
+        }
+
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .shortcut-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .key {
+            background: var(--bg-light);
+            padding: 0.35rem 0.6rem;
+            border-radius: 4px;
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-width: 35px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+
+        .shortcut-desc {
+            color: var(--text-dim);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            #word-display {
+                font-size: 2.5rem;
+            }
+
+            .reader-section {
+                min-height: 400px;
+            }
+
+            .reader-display {
+                min-height: 300px;
+                padding: 2rem;
+            }
+
+            .settings-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .input-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 1rem;
+            }
+
+            .input-header > div {
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .btn-upload,
+            .btn-begin {
+                width: 100%;
+            }
+
+            .wpm-guide-header {
+                flex-direction: column;
+                gap: 0.5rem;
+                align-items: flex-start;
+            }
+
+            .wpm-marker {
+                font-size: 0.85rem;
+            }
+
+            .marker-label {
+                font-size: 0.6rem;
+            }
+
+            .marker-age {
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">ZOE READS</div>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="hero">
+            <h1>Read Faster. Comprehend More.</h1>
+            <p>
+                Welcome to Zoe Reads, the speed reading tool that uses Rapid Serial Visual Presentation (RSVP) 
+                to flash words at optimal speeds. Train your kids' brain to read faster while maintaining comprehension.
+            </p>
+        </section>
+
+        <section class="app-section">
+            <div class="app-grid">
+                <div class="input-section">
+                    <div class="input-header">
+                        <h2>Your Text</h2>
+                        <div style="display: flex; gap: 1rem; align-items: center;">
+                            <label for="pdf-upload" class="btn-upload" title="Upload PDF">
+                                📄 Upload PDF
+                            </label>
+                            <input type="file" id="pdf-upload" accept=".pdf" style="display: none;" onchange="handlePDFUpload(event)">
+                            <button class="btn-begin" onclick="startReading()">BEGIN READING</button>
+                        </div>
+                    </div>
+                    <textarea id="text-input" placeholder="Paste or type your text here, or upload a PDF file using the button above...
+
+Copy any article, book passage, or document you want to read faster. Zoe Reads will flash each word at your chosen speed, helping eliminate subvocalization and increase reading speed while maintaining comprehension.
+
+You can also upload PDF files or ebooks for speed reading!"></textarea>
+                </div>
+
+                <div class="reader-section">
+                    <div class="reader-display">
+                        <div id="word-display">Ready to begin</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="control-btn" onclick="restartReading()">
+                            <span>↻</span> Restart
+                        </button>
+                        <button class="control-btn" id="play-pause-btn" onclick="togglePlayPause()">
+                            <span>▶</span> Play
+                        </button>
+                        <button class="control-btn" onclick="skipBack()">
+                            <span>←</span> Back
+                        </button>
+                        <button class="control-btn" onclick="skipForward()">
+                            <span>→</span> Forward
+                        </button>
+                        <button class="control-btn" onclick="toggleSettings()">
+                            <span>⚙</span> Settings
+                        </button>
+                    </div>
+
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress"></div>
+                    </div>
+
+                    <div class="wpm-guide">
+                        <div class="wpm-guide-header">
+                            <span class="guide-title">Reading Speed Guide</span>
+                            <span class="current-speed-indicator" id="speed-indicator">Your Speed: 300 WPM</span>
+                        </div>
+                        <div class="wpm-scale">
+                            <div class="wpm-marker" data-wpm="100" data-age="6-7 years">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">100 WPM</div>
+                                <div class="marker-age">6-7 yrs</div>
+                            </div>
+                            <div class="wpm-marker" data-wpm="150" data-age="8-9 years">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">150 WPM</div>
+                                <div class="marker-age">8-9 yrs</div>
+                            </div>
+                            <div class="wpm-marker" data-wpm="200" data-age="10-12 years">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">200 WPM</div>
+                                <div class="marker-age">10-12 yrs</div>
+                            </div>
+                            <div class="wpm-marker active" data-wpm="250" data-age="13-15 years">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">250 WPM</div>
+                                <div class="marker-age">13-15 yrs</div>
+                            </div>
+                            <div class="wpm-marker" data-wpm="300" data-age="Adult avg">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">300 WPM</div>
+                                <div class="marker-age">Adult</div>
+                            </div>
+                            <div class="wpm-marker" data-wpm="400" data-age="Advanced">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">400 WPM</div>
+                                <div class="marker-age">Advanced</div>
+                            </div>
+                            <div class="wpm-marker" data-wpm="500" data-age="Expert">
+                                <div class="marker-line"></div>
+                                <div class="marker-label">500+ WPM</div>
+                                <div class="marker-age">Expert</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="current-wpm">300</div>
+                            <div class="stat-label">WPM</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="words-read">0</div>
+                            <div class="stat-label">Words Read</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="time-remaining">0:00</div>
+                            <div class="stat-label">Time Remaining</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="settings-panel" id="settings-panel">
+                    <h2 style="font-family: 'IBM Plex Mono', monospace; margin-bottom: 1.5rem; color: var(--accent-blue);">
+                        READING SETTINGS
+                    </h2>
+                    <div class="settings-grid">
+                        <div class="setting-item">
+                            <label>Words Per Minute (WPM)</label>
+                            <input type="number" id="wpm-input" value="300" min="50" max="1000" step="25">
+                        </div>
+                        <div class="setting-item">
+                            <label>Chunk Size (Words)</label>
+                            <input type="number" id="chunk-input" value="1" min="1" max="5">
+                        </div>
+                        <div class="setting-item">
+                            <label>Font Size</label>
+                            <select id="font-size">
+                                <option value="3rem">Small</option>
+                                <option value="4.5rem" selected>Medium</option>
+                                <option value="6rem">Large</option>
+                                <option value="7.5rem">Extra Large</option>
+                            </select>
+                        </div>
+                        <div class="setting-item">
+                            <label>Font Color</label>
+                            <input type="color" id="font-color" value="#F8F8FF">
+                        </div>
+                        <div class="setting-item">
+                            <label>Background Color</label>
+                            <input type="color" id="bg-color" value="#0A0A0F">
+                        </div>
+                        <div class="setting-item">
+                            <label>Text Alignment</label>
+                            <select id="text-align">
+                                <option value="center" selected>Center</option>
+                                <option value="left">Left</option>
+                                <option value="right">Right</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 2rem;">
+                        <h3 style="font-family: 'IBM Plex Mono', monospace; margin-bottom: 1rem; color: var(--accent-purple);">
+                            ADVANCED OPTIONS
+                        </h3>
+                        <div style="display: grid; gap: 0.75rem;">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="speed-variability">
+                                <label for="speed-variability">Variable speed for chunk sizes</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="skip-stopwords">
+                                <label for="skip-stopwords">Skip common stopwords (the, an, a, etc.)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shortcuts">
+                    <h3>Keyboard Shortcuts</h3>
+                    <div class="shortcuts-grid">
+                        <div class="shortcut-item">
+                            <div class="key">Space</div>
+                            <div class="shortcut-desc">Play / Pause</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">R</div>
+                            <div class="shortcut-desc">Restart</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">S</div>
+                            <div class="shortcut-desc">Settings</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">←</div>
+                            <div class="shortcut-desc">Skip back</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">→</div>
+                            <div class="shortcut-desc">Skip forward</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">↑</div>
+                            <div class="shortcut-desc">Speed up (+25 WPM)</div>
+                        </div>
+                        <div class="shortcut-item">
+                            <div class="key">↓</div>
+                            <div class="shortcut-desc">Slow down (-25 WPM)</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        let words = [];
+        let currentIndex = 0;
+        let isPlaying = false;
+        let intervalId = null;
+        let settings = {
+            wpm: 300,
+            chunkSize: 1,
+            fontSize: '4.5rem',
+            fontColor: '#F8F8FF',
+            bgColor: '#0A0A0F',
+            textAlign: 'center',
+            speedVariability: false,
+            skipStopwords: false
+        };
+
+        const stopwords = ['the', 'a', 'an', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'by'];
+
+        // Handle PDF Upload
+        async function handlePDFUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.type !== 'application/pdf') {
+                alert('Please upload a PDF file');
+                return;
+            }
+
+            // Check file size (warn if over 50MB)
+            const fileSizeMB = file.size / (1024 * 1024);
+            if (fileSizeMB > 50) {
+                const proceed = confirm(`This PDF is ${fileSizeMB.toFixed(1)}MB. Large files may take a while to process. Continue?`);
+                if (!proceed) {
+                    event.target.value = ''; // Reset file input
+                    return;
+                }
+            }
+
+            try {
+                const textarea = document.getElementById('text-input');
+                const uploadBtn = document.querySelector('.btn-upload');
+                const beginBtn = document.querySelector('.btn-begin');
+                
+                // Disable buttons and show loading
+                uploadBtn.style.opacity = '0.5';
+                uploadBtn.style.pointerEvents = 'none';
+                beginBtn.disabled = true;
+                beginBtn.style.opacity = '0.5';
+                textarea.disabled = true;
+                textarea.value = 'Loading PDF... 0%';
+
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                
+                const totalPages = pdf.numPages;
+                let fullText = '';
+                
+                // Process pages in batches to avoid memory issues
+                const batchSize = 10;
+                
+                for (let i = 1; i <= totalPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + '\n\n';
+                    
+                    // Update progress
+                    const progress = Math.round((i / totalPages) * 100);
+                    textarea.value = `Loading PDF... ${progress}% (${i}/${totalPages} pages)`;
+                    
+                    // Clean up page object to free memory
+                    page.cleanup();
+                    
+                    // Allow UI to update every batch
+                    if (i % batchSize === 0) {
+                        await new Promise(resolve => setTimeout(resolve, 0));
+                    }
+                }
+
+                // Clean up the text
+                fullText = fullText
+                    .replace(/\s+/g, ' ')  // Replace multiple spaces with single space
+                    .replace(/\n\s*\n/g, '\n\n')  // Clean up multiple newlines
+                    .trim();
+
+                // Check if text was extracted
+                if (!fullText || fullText.length < 50) {
+                    throw new Error('Could not extract text from PDF. The file might be image-based or encrypted.');
+                }
+
+                const wordCount = fullText.split(/\s+/).length;
+                const readingTimeMinutes = Math.round(wordCount / settings.wpm);
+
+                textarea.value = fullText;
+                
+                // Re-enable controls
+                uploadBtn.style.opacity = '1';
+                uploadBtn.style.pointerEvents = 'auto';
+                beginBtn.disabled = false;
+                beginBtn.style.opacity = '1';
+                textarea.disabled = false;
+                
+                // Show success message with stats
+                alert(`✓ PDF loaded successfully!\n\n` +
+                      `Pages: ${totalPages}\n` +
+                      `Words: ${wordCount.toLocaleString()}\n` +
+                      `Estimated reading time at ${settings.wpm} WPM: ${readingTimeMinutes} minutes`);
+
+                // Clear the file input
+                event.target.value = '';
+
+            } catch (error) {
+                console.error('Error loading PDF:', error);
+                
+                const textarea = document.getElementById('text-input');
+                const uploadBtn = document.querySelector('.btn-upload');
+                const beginBtn = document.querySelector('.btn-begin');
+                
+                // Re-enable controls
+                uploadBtn.style.opacity = '1';
+                uploadBtn.style.pointerEvents = 'auto';
+                beginBtn.disabled = false;
+                beginBtn.style.opacity = '1';
+                textarea.disabled = false;
+                textarea.value = '';
+                
+                alert(`Error loading PDF: ${error.message}\n\nPlease try:\n• A different PDF file\n• A smaller file\n• Converting image-based PDFs to text-based format`);
+                
+                // Clear the file input
+                event.target.value = '';
+            }
+        }
+
+        // Load settings from inputs
+        function loadSettings() {
+            settings.wpm = parseInt(document.getElementById('wpm-input').value);
+            settings.chunkSize = parseInt(document.getElementById('chunk-input').value);
+            settings.fontSize = document.getElementById('font-size').value;
+            settings.fontColor = document.getElementById('font-color').value;
+            settings.bgColor = document.getElementById('bg-color').value;
+            settings.textAlign = document.getElementById('text-align').value;
+            settings.speedVariability = document.getElementById('speed-variability').checked;
+            settings.skipStopwords = document.getElementById('skip-stopwords').checked;
+
+            // Apply display settings
+            const display = document.getElementById('word-display');
+            display.style.fontSize = settings.fontSize;
+            display.style.color = settings.fontColor;
+            display.style.textAlign = settings.textAlign;
+            document.querySelector('.reader-display').style.background = settings.bgColor;
+
+            // Update stats
+            document.getElementById('current-wpm').textContent = settings.wpm;
+            
+            // Update WPM guide
+            updateWPMGuide();
+        }
+
+        function updateWPMGuide() {
+            const wpm = settings.wpm;
+            const markers = document.querySelectorAll('.wpm-marker');
+            
+            // Update speed indicator
+            document.getElementById('speed-indicator').textContent = `Your Speed: ${wpm} WPM`;
+            
+            // Find closest marker and highlight it
+            let closestMarker = null;
+            let minDiff = Infinity;
+            
+            markers.forEach(marker => {
+                marker.classList.remove('active');
+                const markerWPM = parseInt(marker.dataset.wpm);
+                const diff = Math.abs(wpm - markerWPM);
+                
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    closestMarker = marker;
+                }
+            });
+            
+            if (closestMarker) {
+                closestMarker.classList.add('active');
+            }
+        }
+
+        function startReading() {
+            const text = document.getElementById('text-input').value.trim();
+            if (!text) {
+                alert('Please enter some text to read!');
+                return;
+            }
+
+            loadSettings();
+            
+            // Split text into words
+            words = text.split(/\s+/).filter(word => word.length > 0);
+            
+            // Filter stopwords if enabled
+            if (settings.skipStopwords) {
+                words = words.filter(word => !stopwords.includes(word.toLowerCase()));
+            }
+
+            currentIndex = 0;
+            isPlaying = true;
+            updatePlayPauseButton();
+            displayWord();
+            startInterval();
+        }
+
+        function displayWord() {
+            if (currentIndex >= words.length) {
+                stopReading();
+                document.getElementById('word-display').textContent = 'Complete! ✓';
+                return;
+            }
+
+            // Get chunk of words
+            const chunk = words.slice(currentIndex, currentIndex + settings.chunkSize);
+            
+            // Build HTML with highlighted central letters
+            let displayHTML = '';
+            chunk.forEach((word, idx) => {
+                if (idx > 0) displayHTML += ' ';
+                
+                // Calculate ORP (Optimal Recognition Point)
+                // For most words, it's slightly left of center
+                let orpIndex;
+                if (word.length === 1) {
+                    orpIndex = 0;
+                } else if (word.length === 2 || word.length === 3) {
+                    orpIndex = 1;
+                } else if (word.length <= 5) {
+                    orpIndex = 2;
+                } else if (word.length <= 9) {
+                    orpIndex = 3;
+                } else if (word.length <= 13) {
+                    orpIndex = 4;
+                } else {
+                    orpIndex = 5;
+                }
+                
+                // Build word with highlighted ORP
+                const before = word.substring(0, orpIndex);
+                const orp = word.charAt(orpIndex);
+                const after = word.substring(orpIndex + 1);
+                
+                displayHTML += `${before}<span class="orp">${orp}</span>${after}`;
+            });
+            
+            document.getElementById('word-display').innerHTML = displayHTML;
+
+            // Update stats
+            document.getElementById('words-read').textContent = currentIndex;
+            const wordsRemaining = words.length - currentIndex;
+            const minutesRemaining = wordsRemaining / settings.wpm;
+            const seconds = Math.round(minutesRemaining * 60);
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            document.getElementById('time-remaining').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+
+            // Update progress
+            const progress = (currentIndex / words.length) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+
+            currentIndex += settings.chunkSize;
+        }
+
+        function startInterval() {
+            if (intervalId) clearInterval(intervalId);
+            
+            const delay = 60000 / settings.wpm; // milliseconds per word
+            
+            intervalId = setInterval(() => {
+                if (isPlaying) {
+                    displayWord();
+                }
+            }, delay);
+        }
+
+        function togglePlayPause() {
+            if (words.length === 0) {
+                startReading();
+                return;
+            }
+
+            if (isPlaying) {
+                pauseReading();
+            } else {
+                resumeReading();
+            }
+        }
+
+        function pauseReading() {
+            isPlaying = false;
+            updatePlayPauseButton();
+        }
+
+        function resumeReading() {
+            isPlaying = true;
+            updatePlayPauseButton();
+            if (!intervalId) startInterval();
+        }
+
+        function stopReading() {
+            isPlaying = false;
+            if (intervalId) {
+                clearInterval(intervalId);
+                intervalId = null;
+            }
+            updatePlayPauseButton();
+        }
+
+        function restartReading() {
+            currentIndex = 0;
+            document.getElementById('progress').style.width = '0%';
+            document.getElementById('word-display').innerHTML = 'Ready to begin';
+            stopReading();
+        }
+
+        function skipBack() {
+            currentIndex = Math.max(0, currentIndex - settings.chunkSize * 10);
+            if (isPlaying) displayWord();
+        }
+
+        function skipForward() {
+            currentIndex = Math.min(words.length, currentIndex + settings.chunkSize * 10);
+            if (isPlaying) displayWord();
+        }
+
+        function updatePlayPauseButton() {
+            const btn = document.getElementById('play-pause-btn');
+            if (isPlaying) {
+                btn.innerHTML = '<span>⏸</span> Pause';
+                btn.classList.add('active');
+            } else {
+                btn.innerHTML = '<span>▶</span> Play';
+                btn.classList.remove('active');
+            }
+        }
+
+        function toggleSettings() {
+            const panel = document.getElementById('settings-panel');
+            panel.classList.toggle('active');
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ignore if typing in textarea
+            if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+
+            switch(e.key.toLowerCase()) {
+                case ' ':
+                    e.preventDefault();
+                    togglePlayPause();
+                    break;
+                case 'r':
+                    restartReading();
+                    break;
+                case 's':
+                    toggleSettings();
+                    break;
+                case 'arrowleft':
+                    e.preventDefault();
+                    skipBack();
+                    break;
+                case 'arrowright':
+                    e.preventDefault();
+                    skipForward();
+                    break;
+                case 'arrowup':
+                    e.preventDefault();
+                    const wpmInput = document.getElementById('wpm-input');
+                    wpmInput.value = parseInt(wpmInput.value) + 25;
+                    loadSettings();
+                    if (isPlaying) {
+                        stopReading();
+                        startInterval();
+                        isPlaying = true;
+                    }
+                    break;
+                case 'arrowdown':
+                    e.preventDefault();
+                    const wpmInputDown = document.getElementById('wpm-input');
+                    wpmInputDown.value = Math.max(50, parseInt(wpmInputDown.value) - 25);
+                    loadSettings();
+                    if (isPlaying) {
+                        stopReading();
+                        startInterval();
+                        isPlaying = true;
+                    }
+                    break;
+            }
+        });
+
+        // Update settings in real-time
+        document.getElementById('wpm-input').addEventListener('change', loadSettings);
+        document.getElementById('chunk-input').addEventListener('change', () => {
+            loadSettings();
+            if (isPlaying) {
+                stopReading();
+                startInterval();
+                isPlaying = true;
+            }
+        });
+        document.getElementById('font-size').addEventListener('change', loadSettings);
+        document.getElementById('font-color').addEventListener('change', loadSettings);
+        document.getElementById('bg-color').addEventListener('change', loadSettings);
+        document.getElementById('text-align').addEventListener('change', loadSettings);
+
+        // Initialize
+        loadSettings();
+    </script>
+</body>
+</html>
